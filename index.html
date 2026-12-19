@@ -1,115 +1,106 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kin & Bean — Philippine Address Selector</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kin &amp; Bean | Coffee Order</title>
 <style>
-:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#28231f;background:#fbfaf8}
-*{box-sizing:border-box}body{margin:0;padding:20px}.wrap{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e8e2dc;border-radius:16px;padding:24px;box-shadow:0 8px 30px #2d21100a}
-h1{font-size:22px;margin:0 0 6px;color:#34271f}.sub{color:#756a62;font-size:14px;margin:0 0 22px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.wide{grid-column:1/-1}label{font-size:13px;font-weight:650;color:#51453d}
-select,input,textarea{width:100%;border:1px solid #d8d0c8;border-radius:9px;padding:12px;font:inherit;font-size:14px;background:#fff;color:#28231f}
-select:disabled{background:#f3f1ee;color:#918981}input:focus,select:focus,textarea:focus{outline:2px solid #a88a72;outline-offset:1px}
-.help{font-size:12px;color:#847970}.preview{margin-top:18px;padding:14px;background:#f7f3ef;border-radius:10px}.preview strong{display:block;font-size:12px;color:#79695e;margin-bottom:6px}.preview p{margin:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:11px 16px;font-weight:650;cursor:pointer;background:#4b3528;color:white}button.secondary{background:#eee9e4;color:#493b31}
-.status{font-size:12px;color:#786e66;margin-top:14px;min-height:18px}
-@media(max-width:560px){body{padding:10px}.wrap{padding:18px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
-</style>
-</head>
-<body>
-<main class="wrap">
-<h1>Delivery Address</h1>
-<p class="sub">Choose your location from the Philippine geographic directory, then enter your street and house details.</p>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#2b211b;background:#f4ebdd}
+*{box-sizing:border-box}body{margin:0;padding:18px}.wrap{max-width:820px;margin:0 auto}
+.brand{text-align:center;margin:8px 0 20px}.brand h1{font:700 34px Georgia,serif;margin:0;color:#3b2a20}.brand p{color:#786b60;margin:6px 0}
+.panel{background:#fffaf2;border:1px solid #ddcbb6;border-radius:16px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 28px #3b2a2010}
+h2{font:700 25px Georgia,serif;color:#3b2a20;margin:0 0 8px}.sub{color:#786b60;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.wide{grid-column:1/-1}label{font-size:13px;font-weight:700}
+select,input,textarea{width:100%;border:1px solid #cdbba6;border-radius:9px;padding:12px;font:inherit;background:white;color:#2b211b;min-height:46px}
+select:disabled{background:#f0ece6;color:#94887d}select:focus,input:focus,textarea:focus{outline:2px solid #a88a72;outline-offset:1px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#3b2a20;color:white}button.secondary{background:#eadbc9;color:#3b2a20}button:disabled{opacity:.45;cursor:not-allowed}
+.preview{margin-top:16px;padding:14px;background:#f4ebdd;border:1px dashed #c5ad92;border-radius:10px}.preview strong{display:block;font-size:12px;margin-bottom:5px;color:#786b60}.preview p{margin:0;overflow-wrap:anywhere}
+.status,.note{font-size:12px;color:#786b60;margin-top:12px}.hidden{display:none!important}#orderArea{margin-top:20px}.orderHead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+footer{text-align:center;font-size:12px;color:#786b60;margin:20px 0}
+@media(max-width:560px){body{padding:10px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.orderHead{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main class="wrap">
+<header class="brand"><h1>Kin &amp; Bean</h1><p>Thoughtfully sourced Cordillera coffee, freshly packed for you.</p></header>
+<section class="panel" id="choice">
+<h2>Before you order</h2><p class="sub">Choose how you would like to receive your coffee.</p>
+<div class="actions"><button id="delivery" type="button">Delivery — enter address</button><button id="pickup" class="secondary" type="button">Pick-up — continue to order</button></div>
+<p class="note">Delivery customers select their address first. The address is then carried into the order form and saved with the submission. Pick-up customers can skip this step.</p>
+</section>
+<section class="panel hidden" id="address" style="margin-top:16px">
+<h2>Delivery address</h2><p class="sub">Choose each location in order. Each list filters automatically based on your previous selection.</p>
 <div class="grid">
-<div class="field wide"><label for="region">Region</label><select id="region"><option value="">Loading regions…</option></select></div>
-<div class="field wide"><label for="area">Province / Independent City</label><select id="area" disabled><option value="">Select region first</option></select><span class="help">For NCR and independent cities, choose the city in this field.</span></div>
-<div class="field wide"><label for="city">City / Municipality</label><select id="city" disabled><option value="">Select province or city first</option></select></div>
-<div class="field wide"><label for="barangay">Barangay / District</label><select id="barangay" disabled><option value="">Select city or municipality first</option></select></div>
-<div class="field"><label for="street">Street / Subdivision / Building</label><input id="street" autocomplete="street-address" placeholder="e.g. 12 Sampaguita Street"></div>
-<div class="field"><label for="unit">House / Unit / Floor No.</label><input id="unit" placeholder="e.g. Unit 3B, House 12"></div>
-<div class="field wide"><label for="landmark">Landmark / Delivery notes (optional)</label><textarea id="landmark" rows="2" placeholder="Nearby landmark, gate instructions, etc."></textarea></div>
+<div class="field wide"><label for="region">Region</label><select id="region" disabled><option>Loading regions…</option></select></div>
+<div class="field wide"><label for="area">Province / Independent City</label><select id="area" disabled><option>Select region first</option></select></div>
+<div class="field wide"><label for="city">City / Municipality</label><select id="city" disabled><option>Select province or city first</option></select></div>
+<div class="field wide"><label for="barangay">Barangay / District</label><select id="barangay" disabled><option>Select city or municipality first</option></select></div>
+<div class="field"><label for="unit">House / Unit / Floor No.</label><input id="unit" autocomplete="address-line1" placeholder="e.g. Unit 3B, House 12"></div>
+<div class="field"><label for="street">Street / Subdivision / Building</label><input id="street" placeholder="e.g. 12 Sampaguita Street"></div>
+<div class="field wide"><label for="landmark">Address Remarks / Landmark (optional)</label><textarea id="landmark" rows="2" placeholder="Nearby landmark, gate instructions, etc."></textarea></div>
 </div>
 <div class="preview"><strong>ADDRESS PREVIEW</strong><p id="preview">Your completed address will appear here.</p></div>
-<div class="actions"><button id="copy" type="button">Copy address</button><button id="reset" class="secondary" type="button">Clear selections</button></div>
-<div class="status" id="status" role="status" aria-live="polite">Loading official geographic reference data…</div>
+<div class="actions"><button id="continue" type="button" disabled>Continue to coffee order</button><button id="back" class="secondary" type="button">Back</button></div>
+<p class="status" id="status" aria-live="polite">Loading Philippine geographic directory…</p>
+<p class="note">Geographic reference: Philippine Statistics Authority (PSA), Philippine Standard Geographic Code. ZIP code is not requested.</p>
+</section>
+<section id="orderArea" class="hidden">
+<div class="orderHead"><h2>Your coffee order</h2><button id="change" class="secondary" type="button">Change address / delivery choice</button></div>
+<div id="tallyMount"></div>
+</section>
+<footer>Kin &amp; Bean Coffee Co. · Geographic reference data credited to the Philippine Statistics Authority.</footer>
 </main>
 <script>
-(() => {
- const BASE='https://cdn.jsdelivr.net/gh/Tenasia/ph-psgc@2026-Q2/psgc';
- const $=id=>document.getElementById(id);
- const els={region:$('region'),area:$('area'),city:$('city'),barangay:$('barangay'),street:$('street'),unit:$('unit'),landmark:$('landmark'),preview:$('preview'),status:$('status')};
- let index=null, areaData=null, selectedRegion=null, selectedArea=null, selectedCity=null;
- const option=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o};
- const resetSelect=(el,label)=>{el.replaceChildren(option('',label));el.disabled=true};
- const codeName=(x)=>({code:String(x.code),name:x.name});
- async function loadJSON(url){const r=await fetch(url);if(!r.ok)throw new Error('Could not load geographic data ('+r.status+').');return r.json()}
- function updatePreview(){
-   const parts=[];
-   const region=selectedRegion?.name;
-   const area=selectedArea?.name;
-   const city=selectedCity?.name;
-   const brgy=els.barangay.selectedOptions[0]?.textContent;
-   if(els.unit.value.trim())parts.push(els.unit.value.trim());
-   if(els.street.value.trim())parts.push(els.street.value.trim());
-   if(brgy && els.barangay.value)parts.push(brgy);
-   if(city)parts.push(city);
-   if(area && area!==city)parts.push(area);
-   if(region)parts.push(region);
-   parts.push('Philippines');
-   const note=els.landmark.value.trim();
-   els.preview.textContent=parts.length>1?parts.join(', ')+(note?' — Landmark/Notes: '+note:''):'Your completed address will appear here.';
-   const payload={region:region||'',province_or_independent_city:area||'',city_municipality:city||'',barangay:brgy||'',street:els.street.value.trim(),house_unit:els.unit.value.trim(),landmark:note,full_address:els.preview.textContent};
-   window.parent.postMessage({type:'KINBEAN_ADDRESS_UPDATE',payload},'*');
- }
- function setLoading(el,label){resetSelect(el,label)}
- async function init(){
-  try{
-   index=await loadJSON(BASE+'/index.json');
-   els.region.replaceChildren(option('','Select region'));
-   index.regions.forEach((r,i)=>els.region.append(option(String(i),r.name)));
-   els.region.disabled=false;els.status.textContent='Geographic directory loaded.';
-  }catch(e){els.status.textContent='Unable to load the address directory. Please refresh or enter your address manually.';console.error(e)}
- }
- els.region.addEventListener('change',()=>{
-  const r=index.regions[Number(els.region.value)];selectedRegion=r||null;selectedArea=null;selectedCity=null;areaData=null;
-  setLoading(els.area,'Select province or independent city');setLoading(els.city,'Select city or municipality');setLoading(els.barangay,'Select barangay');
-  if(!r){updatePreview();return}
-  const choices=[...(r.provinces||[]).map(x=>({...codeName(x),kind:'province'})),...(r.independent||[]).map(x=>({...codeName(x),kind:'independent'}))].sort((a,b)=>a.name.localeCompare(b.name));
-  choices.forEach(x=>els.area.append(option(x.code,x.name)));
-  els.area.disabled=false;updatePreview();
- });
- els.area.addEventListener('change',async()=>{
-  const r=index.regions[Number(els.region.value)];
-  const list=[...(r.provinces||[]).map(x=>({...codeName(x),kind:'province'})),...(r.independent||[]).map(x=>({...codeName(x),kind:'independent'}))];
-  selectedArea=list.find(x=>x.code===els.area.value)||null;selectedCity=null;areaData=null;
-  setLoading(els.city,'Loading cities / municipalities…');setLoading(els.barangay,'Select barangay');updatePreview();
-  if(!selectedArea){setLoading(els.city,'Select city or municipality');return}
-  try{
-   areaData=await loadJSON(BASE+'/areas/'+selectedArea.code+'.json');
-   els.city.replaceChildren(option('','Select city or municipality'));
-   (areaData.cities||[]).forEach((c,i)=>els.city.append(option(String(i),c.name)));
-   els.city.disabled=false;
-   if((areaData.cities||[]).length===1){els.city.value='0';els.city.dispatchEvent(new Event('change'))}
-  }catch(e){els.status.textContent='Could not load this location. Please try again.';console.error(e)}
- });
- els.city.addEventListener('change',()=>{
-  selectedCity=areaData?.cities?.[Number(els.city.value)]||null;
-  setLoading(els.barangay,'Select barangay');
-  if(selectedCity){
-   (selectedCity.barangays||[]).forEach((b,i)=>{
-    const label=b[2]?b[1]+' — '+b[2]:b[1];
-    els.barangay.append(option(String(i),label));
-   });
-   els.barangay.disabled=false;
-  }
-  updatePreview();
- });
- ['change','input'].forEach(evt=>[els.barangay,els.street,els.unit,els.landmark].forEach(el=>el.addEventListener(evt,updatePreview)));
- $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(els.preview.textContent);els.status.textContent='Address copied.'}catch(e){els.status.textContent='Copy unavailable in this browser.'}});
- $('reset').addEventListener('click',()=>{els.region.value='';els.region.dispatchEvent(new Event('change'));els.street.value='';els.unit.value='';els.landmark.value='';updatePreview()});
- init();
+(()=>{
+"use strict";
+const BASE="https://cdn.jsdelivr.net/gh/Tenasia/ph-psgc@2026-Q2/psgc";
+const FORM="https://tally.so/embed/RW4xjj";
+const $=id=>document.getElementById(id);
+const region=$("region"),area=$("area"),city=$("city"),barangay=$("barangay"),status=$("status");
+let index=null,areaData=null,selectedRegion=null,selectedArea=null,selectedCity=null,selectedBarangay=null,cache={};
+const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;return o};
+function reset(el,label){el.replaceChildren(opt("",label));el.disabled=true}
+function update(){
+ const full=!!(selectedRegion&&selectedArea&&selectedCity&&selectedBarangay&&$("unit").value.trim()&&$("street").value.trim());
+ const parts=[$("unit").value.trim(),$("street").value.trim(),selectedBarangay?.name,selectedCity?.name,selectedArea?.name,selectedRegion?.name,"Philippines"].filter(Boolean);
+ const notes=$("landmark").value.trim();
+ $("preview").textContent=full?parts.join(", ")+(notes?" — Landmark: "+notes:""):"Select Region, Province/Independent City, City/Municipality and Barangay, then enter house/unit and street details.";
+ $("continue").disabled=!full;
+}
+async function json(url){const r=await fetch(url);if(!r.ok)throw Error("Geographic data request failed ("+r.status+").");return r.json()}
+async function getArea(code){if(!cache[code])cache[code]=await json(BASE+"/areas/"+encodeURIComponent(code)+".json");return cache[code]}
+function list(el,items,label){el.replaceChildren(opt("",label));items.forEach(x=>el.append(opt(x.code,x.name)));el.disabled=!items.length}
+function showForm(params){
+ $("choice").classList.add("hidden");$("address").classList.add("hidden");$("orderArea").classList.remove("hidden");
+ $("change").classList.toggle("hidden",!params);
+ const q=new URLSearchParams(params||{});q.set("alignLeft","1");q.set("hideTitle","1");q.set("transparentBackground","1");q.set("dynamicHeight","1");
+ const frame=document.createElement("iframe");frame.title="Kin & Bean Coffee Order Form";frame.width="100%";frame.height="2800";frame.loading="lazy";frame.frameBorder="0";frame.marginHeight="0";frame.marginWidth="0";frame.style.border="0";frame.style.borderRadius="12px";frame.setAttribute("data-tally-src",FORM+"?"+q.toString());frame.src=frame.getAttribute("data-tally-src");$("tallyMount").replaceChildren(frame);
+ if(!document.getElementById("tally-script")){const s=document.createElement("script");s.id="tally-script";s.src="https://tally.so/widgets/embed.js";s.onload=()=>{if(window.Tally&&window.Tally.loadEmbeds)window.Tally.loadEmbeds()};document.body.append(s)}
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+async function init(){try{index=await json(BASE+"/index.json");list(region,index.regions.map(x=>({code:x.code,name:x.name})),"Select region");status.textContent="Directory loaded. Select a region."; }catch(e){status.textContent="Unable to load geographic data. Refresh and try again.";status.style.color="#a33"}}
+region.addEventListener("change",()=>{
+ selectedRegion=index.regions.find(x=>x.code===region.value)||null;selectedArea=selectedCity=selectedBarangay=null;areaData=null;
+ reset(area,"Select province or independent city");reset(city,"Select city or municipality");reset(barangay,"Select barangay");
+ if(selectedRegion){const items=[...(selectedRegion.provinces||[]),...(selectedRegion.independent||[])].sort((a,b)=>a.name.localeCompare(b.name));list(area,items,"Select province or independent city");status.textContent=items.length+" province / independent-city choices available."}update();
+});
+area.addEventListener("change",async()=>{
+ selectedArea=null;selectedCity=selectedBarangay=null;reset(city,"Loading cities / municipalities…");reset(barangay,"Select barangay");
+ const options=[...(selectedRegion?.provinces||[]),...(selectedRegion?.independent||[])];selectedArea=options.find(x=>x.code===area.value)||null;if(!selectedArea){update();return}
+ try{areaData=await getArea(selectedArea.code);list(city,(areaData.cities||[]).map(x=>({code:x.code,name:x.name})),"Select city or municipality");status.textContent="Cities and municipalities loaded."}catch(e){status.textContent="Unable to load this area. Please try again.";status.style.color="#a33"}update();
+});
+city.addEventListener("change",()=>{
+ selectedCity=(areaData?.cities||[]).find(x=>x.code===city.value)||null;selectedBarangay=null;reset(barangay,"Select barangay");
+ if(selectedCity){const items=(selectedCity.barangays||[]).map(b=>({code:b[0],name:(selectedCity.name==="Cabanglasan"&&b[1]==="Lambangan")?"Lambagan":b[1]}));list(barangay,items,"Select barangay");status.textContent=items.length+" barangays available."}update();
+});
+barangay.addEventListener("change",()=>{const b=(selectedCity?.barangays||[]).find(x=>x[0]===barangay.value);selectedBarangay=b?{code:b[0],name:selectedCity.name==="Cabanglasan"&&b[1]==="Lambangan"?"Lambagan":b[1]}:null;update()});
+["unit","street","landmark"].forEach(id=>$(id).addEventListener("input",update));
+$("delivery").addEventListener("click",()=>{$("choice").classList.add("hidden");$("address").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
+$("pickup").addEventListener("click",()=>showForm(null));
+$("back").addEventListener("click",()=>{$("address").classList.add("hidden");$("choice").classList.remove("hidden")});
+$("continue").addEventListener("click",()=>{
+ if($("continue").disabled)return;
+ const street=[$("unit").value.trim(),$("street").value.trim()].filter(Boolean).join(", ");
+ showForm({region:selectedRegion.name,province:selectedArea.name,city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:$("landmark").value.trim()});
+});
+$("change").addEventListener("click",()=>{$("orderArea").classList.add("hidden");$("tallyMount").replaceChildren();$("choice").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
+init();
 })();
-</script>
-</body>
-</html>
+</script></body></html>
