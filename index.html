@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kin & Bean — Philippine Address Selector</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#28231f;background:#fbfaf8}
+*{box-sizing:border-box}body{margin:0;padding:20px}.wrap{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e8e2dc;border-radius:16px;padding:24px;box-shadow:0 8px 30px #2d21100a}
+h1{font-size:22px;margin:0 0 6px;color:#34271f}.sub{color:#756a62;font-size:14px;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.wide{grid-column:1/-1}label{font-size:13px;font-weight:650;color:#51453d}
+select,input,textarea{width:100%;border:1px solid #d8d0c8;border-radius:9px;padding:12px;font:inherit;font-size:14px;background:#fff;color:#28231f}
+select:disabled{background:#f3f1ee;color:#918981}input:focus,select:focus,textarea:focus{outline:2px solid #a88a72;outline-offset:1px}
+.help{font-size:12px;color:#847970}.preview{margin-top:18px;padding:14px;background:#f7f3ef;border-radius:10px}.preview strong{display:block;font-size:12px;color:#79695e;margin-bottom:6px}.preview p{margin:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:11px 16px;font-weight:650;cursor:pointer;background:#4b3528;color:white}button.secondary{background:#eee9e4;color:#493b31}
+.status{font-size:12px;color:#786e66;margin-top:14px;min-height:18px}
+@media(max-width:560px){body{padding:10px}.wrap{padding:18px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Delivery Address</h1>
+<p class="sub">Choose your location from the Philippine geographic directory, then enter your street and house details.</p>
+<div class="grid">
+<div class="field wide"><label for="region">Region</label><select id="region"><option value="">Loading regions…</option></select></div>
+<div class="field wide"><label for="area">Province / Independent City</label><select id="area" disabled><option value="">Select region first</option></select><span class="help">For NCR and independent cities, choose the city in this field.</span></div>
+<div class="field wide"><label for="city">City / Municipality</label><select id="city" disabled><option value="">Select province or city first</option></select></div>
+<div class="field wide"><label for="barangay">Barangay / District</label><select id="barangay" disabled><option value="">Select city or municipality first</option></select></div>
+<div class="field"><label for="street">Street / Subdivision / Building</label><input id="street" autocomplete="street-address" placeholder="e.g. 12 Sampaguita Street"></div>
+<div class="field"><label for="unit">House / Unit / Floor No.</label><input id="unit" placeholder="e.g. Unit 3B, House 12"></div>
+<div class="field wide"><label for="landmark">Landmark / Delivery notes (optional)</label><textarea id="landmark" rows="2" placeholder="Nearby landmark, gate instructions, etc."></textarea></div>
+</div>
+<div class="preview"><strong>ADDRESS PREVIEW</strong><p id="preview">Your completed address will appear here.</p></div>
+<div class="actions"><button id="copy" type="button">Copy address</button><button id="reset" class="secondary" type="button">Clear selections</button></div>
+<div class="status" id="status" role="status" aria-live="polite">Loading official geographic reference data…</div>
+</main>
+<script>
+(() => {
+ const BASE='https://cdn.jsdelivr.net/gh/Tenasia/ph-psgc@2026-Q2/psgc';
+ const $=id=>document.getElementById(id);
+ const els={region:$('region'),area:$('area'),city:$('city'),barangay:$('barangay'),street:$('street'),unit:$('unit'),landmark:$('landmark'),preview:$('preview'),status:$('status')};
+ let index=null, areaData=null, selectedRegion=null, selectedArea=null, selectedCity=null;
+ const option=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o};
+ const resetSelect=(el,label)=>{el.replaceChildren(option('',label));el.disabled=true};
+ const codeName=(x)=>({code:String(x.code),name:x.name});
+ async function loadJSON(url){const r=await fetch(url);if(!r.ok)throw new Error('Could not load geographic data ('+r.status+').');return r.json()}
+ function updatePreview(){
+   const parts=[];
+   const region=selectedRegion?.name;
+   const area=selectedArea?.name;
+   const city=selectedCity?.name;
+   const brgy=els.barangay.selectedOptions[0]?.textContent;
+   if(els.unit.value.trim())parts.push(els.unit.value.trim());
+   if(els.street.value.trim())parts.push(els.street.value.trim());
+   if(brgy && els.barangay.value)parts.push(brgy);
+   if(city)parts.push(city);
+   if(area && area!==city)parts.push(area);
+   if(region)parts.push(region);
+   parts.push('Philippines');
+   const note=els.landmark.value.trim();
+   els.preview.textContent=parts.length>1?parts.join(', ')+(note?' — Landmark/Notes: '+note:''):'Your completed address will appear here.';
+   const payload={region:region||'',province_or_independent_city:area||'',city_municipality:city||'',barangay:brgy||'',street:els.street.value.trim(),house_unit:els.unit.value.trim(),landmark:note,full_address:els.preview.textContent};
+   window.parent.postMessage({type:'KINBEAN_ADDRESS_UPDATE',payload},'*');
+ }
+ function setLoading(el,label){resetSelect(el,label)}
+ async function init(){
+  try{
+   index=await loadJSON(BASE+'/index.json');
+   els.region.replaceChildren(option('','Select region'));
+   index.regions.forEach((r,i)=>els.region.append(option(String(i),r.name)));
+   els.region.disabled=false;els.status.textContent='Geographic directory loaded.';
+  }catch(e){els.status.textContent='Unable to load the address directory. Please refresh or enter your address manually.';console.error(e)}
+ }
+ els.region.addEventListener('change',()=>{
+  const r=index.regions[Number(els.region.value)];selectedRegion=r||null;selectedArea=null;selectedCity=null;areaData=null;
+  setLoading(els.area,'Select province or independent city');setLoading(els.city,'Select city or municipality');setLoading(els.barangay,'Select barangay');
+  if(!r){updatePreview();return}
+  const choices=[...(r.provinces||[]).map(x=>({...codeName(x),kind:'province'})),...(r.independent||[]).map(x=>({...codeName(x),kind:'independent'}))].sort((a,b)=>a.name.localeCompare(b.name));
+  choices.forEach(x=>els.area.append(option(x.code,x.name)));
+  els.area.disabled=false;updatePreview();
+ });
+ els.area.addEventListener('change',async()=>{
+  const r=index.regions[Number(els.region.value)];
+  const list=[...(r.provinces||[]).map(x=>({...codeName(x),kind:'province'})),...(r.independent||[]).map(x=>({...codeName(x),kind:'independent'}))];
+  selectedArea=list.find(x=>x.code===els.area.value)||null;selectedCity=null;areaData=null;
+  setLoading(els.city,'Loading cities / municipalities…');setLoading(els.barangay,'Select barangay');updatePreview();
+  if(!selectedArea){setLoading(els.city,'Select city or municipality');return}
+  try{
+   areaData=await loadJSON(BASE+'/areas/'+selectedArea.code+'.json');
+   els.city.replaceChildren(option('','Select city or municipality'));
+   (areaData.cities||[]).forEach((c,i)=>els.city.append(option(String(i),c.name)));
+   els.city.disabled=false;
+   if((areaData.cities||[]).length===1){els.city.value='0';els.city.dispatchEvent(new Event('change'))}
+  }catch(e){els.status.textContent='Could not load this location. Please try again.';console.error(e)}
+ });
+ els.city.addEventListener('change',()=>{
+  selectedCity=areaData?.cities?.[Number(els.city.value)]||null;
+  setLoading(els.barangay,'Select barangay');
+  if(selectedCity){
+   (selectedCity.barangays||[]).forEach((b,i)=>{
+    const label=b[2]?b[1]+' — '+b[2]:b[1];
+    els.barangay.append(option(String(i),label));
+   });
+   els.barangay.disabled=false;
+  }
+  updatePreview();
+ });
+ ['change','input'].forEach(evt=>[els.barangay,els.street,els.unit,els.landmark].forEach(el=>el.addEventListener(evt,updatePreview)));
+ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(els.preview.textContent);els.status.textContent='Address copied.'}catch(e){els.status.textContent='Copy unavailable in this browser.'}});
+ $('reset').addEventListener('click',()=>{els.region.value='';els.region.dispatchEvent(new Event('change'));els.street.value='';els.unit.value='';els.landmark.value='';updatePreview()});
+ init();
+})();
+</script>
+</body>
+</html>
