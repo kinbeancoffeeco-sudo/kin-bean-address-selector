@@ -59,7 +59,7 @@ const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textConte
 function reset(el,label){el.replaceChildren(opt("",label));el.disabled=true}
 function update(){
  const full=!!(selectedRegion&&selectedArea&&selectedCity&&selectedBarangay&&$("unit").value.trim()&&$("street").value.trim());
- const parts=[$("unit").value.trim(),$("street").value.trim(),selectedBarangay?.name,selectedCity?.name,selectedArea?.name,selectedRegion?.name,"Philippines"].filter(Boolean);
+ const parts=[$("unit").value.trim(),$("street").value.trim(),selectedBarangay?.name,selectedCity?.name,(selectedArea?.kind==="province"?selectedArea.name:null),selectedRegion?.name,"Philippines"].filter(Boolean);
  const notes=$("landmark").value.trim();
  $("preview").textContent=full?parts.join(", ")+(notes?" — Landmark: "+notes:""):"Select Region, Province/Independent City, City/Municipality and Barangay, then enter house/unit and street details.";
  $("continue").disabled=!full;
@@ -83,7 +83,7 @@ region.addEventListener("change",()=>{
 });
 area.addEventListener("change",async()=>{
  selectedArea=null;selectedCity=selectedBarangay=null;reset(city,"Loading cities / municipalities…");reset(barangay,"Select barangay");
- const options=[...(selectedRegion?.provinces||[]),...(selectedRegion?.independent||[])];selectedArea=options.find(x=>x.code===area.value)||null;if(!selectedArea){update();return}
+ const options=[...(selectedRegion?.provinces||[]).map(x=>({...x,kind:"province"})),...(selectedRegion?.independent||[]).map(x=>({...x,kind:"independent"}))];selectedArea=options.find(x=>x.code===area.value)||null;if(!selectedArea){update();return}
  try{areaData=await getArea(selectedArea.code);list(city,(areaData.cities||[]).map(x=>({code:x.code,name:x.name})),"Select city or municipality");status.textContent="Cities and municipalities loaded."}catch(e){status.textContent="Unable to load this area. Please try again.";status.style.color="#a33"}update();
 });
 city.addEventListener("change",()=>{
@@ -98,7 +98,7 @@ $("back").addEventListener("click",()=>{$("address").classList.add("hidden");$("
 $("continue").addEventListener("click",()=>{
  if($("continue").disabled)return;
  const street=[$("unit").value.trim(),$("street").value.trim()].filter(Boolean).join(", ");
- showForm({region:selectedRegion.name,province:selectedArea.name,city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:$("landmark").value.trim()});
+ showForm({region:selectedRegion.name,province:(selectedArea.kind==="independent"?(selectedArea.type==="municipality"?"Independent municipality":"Independent city"):selectedArea.name),city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:$("landmark").value.trim()});
 });
 $("change").addEventListener("click",()=>{$("orderArea").classList.add("hidden");$("tallyMount").replaceChildren();$("choice").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
 init();
