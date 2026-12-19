@@ -1,17 +1,24 @@
-# Kin & Bean — Philippine Address Selector
+# Kin & Bean — Philippine Address Selector + Tally Order Form
 
-A cascading address selector for the Kin & Bean order form.
+This free GitHub Pages page collects a Philippine delivery address, then opens the existing Tally coffee order form embedded on the same page. Selected address values are passed as URL parameters to Tally hidden fields and prefill the existing delivery-address questions.
 
-## Publish with GitHub Pages
+## Live page
+https://kinbeancoffeeco-sudo.github.io/kin-bean-address-selector/
 
-1. Open this repository's **Settings** tab.
-2. Select **Pages** in the sidebar.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Choose branch **main** and folder **/(root)**, then click **Save**.
-5. Wait for deployment to complete. GitHub will display the published URL in this Pages section.
+## Address data
+- Source: Philippine Statistics Authority (PSA), Philippine Standard Geographic Code (PSGC).
+- Pinned source data: `Tenasia/ph-psgc`, release `2026-Q2`, distributed through jsDelivr.
+- The selector applies PSA's 3Q 2026 correction from “Lambangan” to “Lambagan” in Cabanglasan, Bukidnon.
+- The data covers all 18 regions, 82 provinces, 149 cities, 1,493 municipalities and 42,010 barangays in the pinned release.
+- Data reference: https://psa.gov.ph/classification/psgc
 
-## Data and integration
+## Tally integration
+The form `RW4xjj` contains hidden fields named exactly:
+`region`, `province`, `city_municipality`, `barangay`, `street_address`, `address_landmark`.
 
-The page currently loads PSGC geographic data from a pinned third-party dataset endpoint. It sends a `KINBEAN_ADDRESS_UPDATE` message to its parent page. Embedding the page in Tally does not, by itself, populate Tally answer fields; a field bridge and end-to-end test are still required before live use.
+The selector passes these values to the embedded Tally form. The existing address input fields use the hidden fields as their default answers, so the customer can review or edit the values before submitting. The Review & Submit page displays the selected address components.
 
-Please credit the Philippine Statistics Authority (PSA) as the source of PSGC codes and names.
+## Important
+Use the GitHub Pages URL above as the public order-form link on Carrd and other channels. The direct Tally URL can still be opened, but customers who bypass this page will not have the address selector prefill.
+
+GitHub Pages is free. The address lists are loaded from a pinned public JSON data release; internet access is required to load the directory.
