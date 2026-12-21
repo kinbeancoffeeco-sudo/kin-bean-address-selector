@@ -27,7 +27,11 @@ footer{text-align:center;font-size:12px;color:#786b60;margin:20px 0}
 </section>
 <section class="panel hidden" id="address" style="margin-top:16px">
 <h2>Delivery address</h2><p class="sub">Choose each location in order. Each list filters automatically based on your previous selection.</p>
+<h3 style="font:700 18px Georgia,serif;color:#3b2a20;margin:0 0 12px">Recipient details</h3>
 <div class="grid">
+<div class="field"><label for="fullName">Full Name</label><input id="fullName" autocomplete="name" placeholder="First and last name" required></div>
+<div class="field"><label for="mobileNumber">Mobile Number</label><input id="mobileNumber" type="tel" autocomplete="tel" inputmode="tel" placeholder="09XX XXX XXXX" required></div>
+<div class="field wide"><label for="emailAddress">Email Address (optional)</label><input id="emailAddress" type="email" autocomplete="email" placeholder="you@example.com"></div>
 <div class="field wide"><label for="region">Region</label><select id="region" disabled><option>Loading regions…</option></select></div>
 <div class="field wide"><label for="area">Province / Independent City</label><select id="area" disabled><option>Select region first</option></select></div>
 <div class="field wide"><label for="city">City / Municipality</label><select id="city" disabled><option>Select province or city first</option></select></div>
@@ -59,7 +63,7 @@ let index=null,areaData=null,selectedRegion=null,selectedArea=null,selectedCity=
 const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;return o};
 function reset(el,label){el.replaceChildren(opt("",label));el.disabled=true}
 function update(){
- const full=!!(selectedRegion&&selectedArea&&selectedCity&&selectedBarangay&&$("unit").value.trim()&&$("street").value.trim());
+ const full=!!($("fullName").value.trim()&&$("mobileNumber").value.trim()&&selectedRegion&&selectedArea&&selectedCity&&selectedBarangay&&$("unit").value.trim()&&$("street").value.trim());
  const parts=[$("unit").value.trim(),$("street").value.trim(),selectedBarangay?.name,selectedCity?.name,(selectedArea?.kind==="province"?selectedArea.name:null),selectedRegion?.name,"Philippines"].filter(Boolean);
  const notes=$("landmark").value.trim();
  $("preview").textContent=full?parts.join(", ")+(notes?" — Landmark: "+notes:""):"Select Region, Province/Independent City, City/Municipality and Barangay, then enter house/unit and street details.";
@@ -99,7 +103,8 @@ city.addEventListener("change",()=>{
  if(selectedCity){const items=(selectedCity.barangays||[]).map(b=>({code:b[0],name:(selectedCity.name==="Cabanglasan"&&b[1]==="Lambangan")?"Lambagan":b[1]}));list(barangay,items,"Select barangay");status.textContent=items.length+" barangays available."}update();
 });
 barangay.addEventListener("change",()=>{const b=(selectedCity?.barangays||[]).find(x=>x[0]===barangay.value);selectedBarangay=b?{code:b[0],name:selectedCity.name==="Cabanglasan"&&b[1]==="Lambangan"?"Lambagan":b[1]}:null;update()});
-["unit","street","landmark"].forEach(id=>$(id).addEventListener("input",update));
+["fullName","mobileNumber","unit","street","landmark"].forEach(id=>$(id).addEventListener("input",update));
+$("emailAddress").addEventListener("input",update);
 $("delivery").addEventListener("click",()=>{$("choice").classList.add("hidden");$("address").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
 $("back").addEventListener("click",()=>{$("address").classList.add("hidden");$("choice").classList.remove("hidden")});
 $("continue").addEventListener("click",()=>{
@@ -108,7 +113,7 @@ $("continue").addEventListener("click",()=>{
  const landmark=$("landmark").value.trim();
  const addressParts=[street,selectedBarangay.name,selectedCity.name,(selectedArea.kind==="province"?selectedArea.name:null),selectedRegion.name,"Philippines"].filter(Boolean);
  const addressDisplay=addressParts.join(", ")+(landmark?" — Landmark: "+landmark:"");
- showForm({delivery_area:deliveryAreaFor(selectedRegion,selectedArea),region:selectedRegion.name,province:(selectedArea.kind==="independent"?(selectedArea.type==="municipality"?"Independent municipality":"Independent city"):selectedArea.name),city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:landmark,address_display:addressDisplay});
+ showForm({full_name:$("fullName").value.trim(),mobile_number:$("mobileNumber").value.trim(),email_address:$("emailAddress").value.trim(),delivery_area:deliveryAreaFor(selectedRegion,selectedArea),region:selectedRegion.name,province:(selectedArea.kind==="independent"?(selectedArea.type==="municipality"?"Independent municipality":"Independent city"):selectedArea.name),city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:landmark,address_display:addressDisplay});
 });
 $("change").addEventListener("click",()=>{$("orderArea").classList.add("hidden");$("tallyMount").replaceChildren();$("choice").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
 init();
