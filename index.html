@@ -21,9 +21,9 @@ footer{text-align:center;font-size:12px;color:#786b60;margin:20px 0}
 <body><main class="wrap">
 <header class="brand"><h1>Kin &amp; Bean</h1><p>Thoughtfully sourced Cordillera coffee, freshly packed for you.</p></header>
 <section class="panel" id="choice">
-<h2>Before you order</h2><p class="sub">Choose how you would like to receive your coffee.</p>
-<div class="actions"><button id="delivery" type="button">Delivery — enter address</button><button id="pickup" class="secondary" type="button">Pick-up — continue to order</button></div>
-<p class="note">Delivery customers select their address first. The address is then carried into the order form and saved with the submission. Pick-up customers can skip this step.</p>
+<h2>Before you order</h2><p class="sub">Enter your delivery address before placing your coffee order.</p>
+<div class="actions"><button id="delivery" type="button">Enter delivery address</button></div>
+<p class="note">Your selected address will be carried into the order form and saved with your submission.</p>
 </section>
 <section class="panel hidden" id="address" style="margin-top:16px">
 <h2>Delivery address</h2><p class="sub">Choose each location in order. Each list filters automatically based on your previous selection.</p>
@@ -93,7 +93,6 @@ city.addEventListener("change",()=>{
 barangay.addEventListener("change",()=>{const b=(selectedCity?.barangays||[]).find(x=>x[0]===barangay.value);selectedBarangay=b?{code:b[0],name:selectedCity.name==="Cabanglasan"&&b[1]==="Lambangan"?"Lambagan":b[1]}:null;update()});
 ["unit","street","landmark"].forEach(id=>$(id).addEventListener("input",update));
 $("delivery").addEventListener("click",()=>{$("choice").classList.add("hidden");$("address").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
-$("pickup").addEventListener("click",()=>showForm(null));
 $("back").addEventListener("click",()=>{$("address").classList.add("hidden");$("choice").classList.remove("hidden")});
 $("continue").addEventListener("click",()=>{
  if($("continue").disabled)return;
