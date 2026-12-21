@@ -68,6 +68,13 @@ function update(){
 async function json(url){const r=await fetch(url);if(!r.ok)throw Error("Geographic data request failed ("+r.status+").");return r.json()}
 async function getArea(code){if(!cache[code])cache[code]=await json(BASE+"/areas/"+encodeURIComponent(code)+".json");return cache[code]}
 function list(el,items,label){el.replaceChildren(opt("",label));items.forEach(x=>el.append(opt(x.code,x.name)));el.disabled=!items.length}
+function deliveryAreaFor(region,area){
+ const regionName=(region?.name||"").toLowerCase();
+ const areaName=(area?.name||"").toLowerCase();
+ if((regionName.includes("cordillera")||regionName.includes("car"))&&(areaName==="benguet"||areaName==="baguio city"))return "Local (Baguio / La Trinidad / Benguet)";
+ const luzon=["national capital region","ncr","cordillera","car","ilocos","cagayan","central luzon","calabarzon","mimaropa","bicol"];
+ return luzon.some(x=>regionName.includes(x))?"NCR & Luzon":"Visayas & Mindanao";
+}
 function showForm(params){
  $("choice").classList.add("hidden");$("address").classList.add("hidden");$("orderArea").classList.remove("hidden");
  $("change").classList.toggle("hidden",!params);
@@ -101,7 +108,7 @@ $("continue").addEventListener("click",()=>{
  const landmark=$("landmark").value.trim();
  const addressParts=[street,selectedBarangay.name,selectedCity.name,(selectedArea.kind==="province"?selectedArea.name:null),selectedRegion.name,"Philippines"].filter(Boolean);
  const addressDisplay=addressParts.join(", ")+(landmark?" — Landmark: "+landmark:"");
- showForm({region:selectedRegion.name,province:(selectedArea.kind==="independent"?(selectedArea.type==="municipality"?"Independent municipality":"Independent city"):selectedArea.name),city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:landmark,address_display:addressDisplay});
+ showForm({delivery_area:deliveryAreaFor(selectedRegion,selectedArea),region:selectedRegion.name,province:(selectedArea.kind==="independent"?(selectedArea.type==="municipality"?"Independent municipality":"Independent city"):selectedArea.name),city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:landmark,address_display:addressDisplay});
 });
 $("change").addEventListener("click",()=>{$("orderArea").classList.add("hidden");$("tallyMount").replaceChildren();$("choice").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
 init();
