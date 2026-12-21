@@ -98,7 +98,10 @@ $("back").addEventListener("click",()=>{$("address").classList.add("hidden");$("
 $("continue").addEventListener("click",()=>{
  if($("continue").disabled)return;
  const street=[$("unit").value.trim(),$("street").value.trim()].filter(Boolean).join(", ");
- showForm({region:selectedRegion.name,province:(selectedArea.kind==="independent"?(selectedArea.type==="municipality"?"Independent municipality":"Independent city"):selectedArea.name),city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:$("landmark").value.trim()});
+ const landmark=$("landmark").value.trim();
+ const addressParts=[street,selectedBarangay.name,selectedCity.name,(selectedArea.kind==="province"?selectedArea.name:null),selectedRegion.name,"Philippines"].filter(Boolean);
+ const addressDisplay=addressParts.join(", ")+(landmark?" — Landmark: "+landmark:"");
+ showForm({region:selectedRegion.name,province:(selectedArea.kind==="independent"?(selectedArea.type==="municipality"?"Independent municipality":"Independent city"):selectedArea.name),city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:landmark,address_display:addressDisplay});
 });
 $("change").addEventListener("click",()=>{$("orderArea").classList.add("hidden");$("tallyMount").replaceChildren();$("choice").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
 init();
