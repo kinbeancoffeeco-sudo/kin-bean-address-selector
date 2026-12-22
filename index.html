@@ -30,15 +30,15 @@ footer{text-align:center;font-size:12px;color:#786b60;margin:20px 0}
 <h3 style="font:700 18px Georgia,serif;color:#3b2a20;margin:0 0 12px">Recipient details</h3>
 <div class="grid">
 <div class="field"><label for="fullName">Full Name</label><input id="fullName" autocomplete="name" placeholder="First and last name" required></div>
-<div class="field"><label for="mobileNumber">Mobile Number</label><input id="mobileNumber" type="tel" autocomplete="tel" inputmode="tel" placeholder="09XX XXX XXXX" required></div>
+<div class="field"><label for="mobileNumber">Mobile Number</label><input id="mobileNumber" type="tel" autocomplete="tel" inputmode="numeric" pattern="09[0-9]{9}" minlength="11" maxlength="11" placeholder="09XXXXXXXXX" title="Enter exactly 11 digits, starting with 09." required><small class="note">Enter exactly 11 digits (09XXXXXXXXX).</small></div>
 <div class="field wide"><label for="emailAddress">Email Address (optional)</label><input id="emailAddress" type="email" autocomplete="email" placeholder="you@example.com"></div>
 <div class="field wide"><h3 style="font:700 18px Georgia,serif;color:#3b2a20;margin:8px 0 2px">Delivery Address</h3></div>
 <div class="field wide"><label for="region">Region</label><select id="region" disabled><option>Loading regions…</option></select></div>
 <div class="field wide"><label for="area">Province / Independent City</label><select id="area" disabled><option>Select region first</option></select></div>
 <div class="field wide"><label for="city">City / Municipality</label><select id="city" disabled><option>Select province or city first</option></select></div>
 <div class="field wide"><label for="barangay">Barangay / District</label><select id="barangay" disabled><option>Select city or municipality first</option></select></div>
-<div class="field"><label for="unit">House / Unit / Floor No.</label><input id="unit" autocomplete="address-line1" placeholder="e.g. Unit 3B, House 12"></div>
-<div class="field"><label for="street">Street / Subdivision / Building</label><input id="street" placeholder="e.g. 12 Sampaguita Street"></div>
+<div class="field"><label for="street">Street / Subdivision / Building</label><input id="street" autocomplete="address-line1" placeholder="e.g. Sampaguita Street / Green Valley Subdivision" required><small class="note">Enter the street, subdivision, or building name first.</small></div>
+<div class="field"><label for="unit">House / Unit / Floor No.</label><input id="unit" autocomplete="address-line2" placeholder="e.g. House 12, Unit 3B, Floor 2" required><small class="note">Enter N/A if not applicable.</small></div>
 <div class="field wide"><label for="landmark">Address Remarks / Landmark (optional)</label><textarea id="landmark" rows="2" placeholder="Nearby landmark, gate instructions, etc."></textarea></div>
 </div>
 <div class="preview"><strong>DELIVERY SCHEDULE</strong><p>To keep every cup at peak aroma, we grind your beans in Benguet the night before shipping. Orders placed Friday–Monday (by 5:00 PM) ship Tuesday; orders placed Tuesday–Thursday (by 5:00 PM) ship Friday.</p></div>
@@ -64,8 +64,9 @@ let index=null,areaData=null,selectedRegion=null,selectedArea=null,selectedCity=
 const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;return o};
 function reset(el,label){el.replaceChildren(opt("",label));el.disabled=true}
 function update(){
- const full=!!($("fullName").value.trim()&&$("mobileNumber").value.trim()&&selectedRegion&&selectedArea&&selectedCity&&selectedBarangay&&$("unit").value.trim()&&$("street").value.trim());
- const parts=[$("unit").value.trim(),$("street").value.trim(),selectedBarangay?.name,selectedCity?.name,(selectedArea?.kind==="province"?selectedArea.name:null),selectedRegion?.name,"Philippines"].filter(Boolean);
+ const mobile=$("mobileNumber").value.trim();
+ const full=!!($("fullName").value.trim()&&/^09\\d{9}$/.test(mobile)&&selectedRegion&&selectedArea&&selectedCity&&selectedBarangay&&$("street").value.trim()&&$("unit").value.trim());
+ const parts=[$("street").value.trim(),$("unit").value.trim(),selectedBarangay?.name,selectedCity?.name,(selectedArea?.kind==="province"?selectedArea.name:null),selectedRegion?.name,"Philippines"].filter(Boolean);
  const notes=$("landmark").value.trim();
  $("preview").textContent=full?parts.join(", ")+(notes?" — Landmark: "+notes:""):"Select Region, Province/Independent City, City/Municipality and Barangay, then enter house/unit and street details.";
  $("continue").disabled=!full;
@@ -110,7 +111,7 @@ $("delivery").addEventListener("click",()=>{$("choice").classList.add("hidden");
 $("back").addEventListener("click",()=>{$("address").classList.add("hidden");$("choice").classList.remove("hidden")});
 $("continue").addEventListener("click",()=>{
  if($("continue").disabled)return;
- const street=[$("unit").value.trim(),$("street").value.trim()].filter(Boolean).join(", ");
+ const street=[$("street").value.trim(),$("unit").value.trim()].filter(Boolean).join(", ");
  const landmark=$("landmark").value.trim();
  const addressParts=[street,selectedBarangay.name,selectedCity.name,(selectedArea.kind==="province"?selectedArea.name:null),selectedRegion.name,"Philippines"].filter(Boolean);
  const addressDisplay=addressParts.join(", ")+(landmark?" — Landmark: "+landmark:"");
