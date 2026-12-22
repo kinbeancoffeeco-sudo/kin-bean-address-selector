@@ -9,7 +9,7 @@
 .brand{text-align:center;margin:8px 0 20px}.brand h1{font:700 34px Georgia,serif;margin:0;color:#3b2a20}.brand p{color:#786b60;margin:6px 0}
 .panel{background:#fffaf2;border:1px solid #ddcbb6;border-radius:16px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 28px #3b2a2010}
 h2{font:700 25px Georgia,serif;color:#3b2a20;margin:0 0 8px}.sub{color:#786b60;margin:0 0 20px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.wide{grid-column:1/-1}label{font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.wide{grid-column:1/-1}label{font-size:13px;font-weight:700}.error{font-size:12px;color:#a33;margin-top:2px}
 select,input,textarea{width:100%;border:1px solid #cdbba6;border-radius:9px;padding:12px;font:inherit;background:white;color:#2b211b;min-height:46px}
 select:disabled{background:#f0ece6;color:#94887d}select:focus,input:focus,textarea:focus{outline:2px solid #a88a72;outline-offset:1px}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#3b2a20;color:white}button.secondary{background:#eadbc9;color:#3b2a20}button:disabled{opacity:.45;cursor:not-allowed}
@@ -30,7 +30,7 @@ footer{text-align:center;font-size:12px;color:#786b60;margin:20px 0}
 <h3 style="font:700 18px Georgia,serif;color:#3b2a20;margin:0 0 12px">Recipient details</h3>
 <div class="grid">
 <div class="field"><label for="fullName">Full Name</label><input id="fullName" autocomplete="name" placeholder="First and last name" required></div>
-<div class="field"><label for="mobileNumber">Mobile Number</label><input id="mobileNumber" type="tel" autocomplete="tel" inputmode="numeric" pattern="09[0-9]{9}" minlength="11" maxlength="11" placeholder="09XXXXXXXXX" title="Enter exactly 11 digits, starting with 09." required><small class="note">Enter exactly 11 digits (09XXXXXXXXX).</small></div>
+<div class="field"><label for="mobileNumber">Mobile Number</label><input id="mobileNumber" type="text" autocomplete="tel" inputmode="numeric" pattern="09[0-9]{9}" placeholder="09XXXXXXXXX" aria-describedby="mobileError" required><small id="mobileError" class="error hidden" role="alert" aria-live="polite"></small></div>
 <div class="field wide"><label for="emailAddress">Email Address (optional)</label><input id="emailAddress" type="email" autocomplete="email" placeholder="you@example.com"></div>
 <div class="field wide"><h3 style="font:700 18px Georgia,serif;color:#3b2a20;margin:8px 0 2px">Delivery Address</h3></div>
 <div class="field wide"><label for="region">Region</label><select id="region" disabled><option>Loading regions…</option></select></div>
@@ -65,7 +65,7 @@ const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textConte
 function reset(el,label){el.replaceChildren(opt("",label));el.disabled=true}
 function update(){
  const mobile=$("mobileNumber").value.trim();
- const full=!!($("fullName").value.trim()&&/^09\\d{9}$/.test(mobile)&&selectedRegion&&selectedArea&&selectedCity&&selectedBarangay&&$("street").value.trim()&&$("unit").value.trim());
+ const full=!!($("fullName").value.trim()&&/^09\d{9}$/.test(mobile)&&selectedRegion&&selectedArea&&selectedCity&&selectedBarangay&&$("street").value.trim()&&$("unit").value.trim());
  const parts=[$("street").value.trim(),$("unit").value.trim(),selectedBarangay?.name,selectedCity?.name,(selectedArea?.kind==="province"?selectedArea.name:null),selectedRegion?.name,"Philippines"].filter(Boolean);
  const notes=$("landmark").value.trim();
  $("preview").textContent=full?parts.join(", ")+(notes?" — Landmark: "+notes:""):"Select Region, Province/Independent City, City/Municipality and Barangay, then enter house/unit and street details.";
@@ -105,7 +105,8 @@ city.addEventListener("change",()=>{
  if(selectedCity){const items=(selectedCity.barangays||[]).map(b=>({code:b[0],name:(selectedCity.name==="Cabanglasan"&&b[1]==="Lambangan")?"Lambagan":b[1]}));list(barangay,items,"Select barangay");status.textContent="Barangay list loaded."}update();
 });
 barangay.addEventListener("change",()=>{const b=(selectedCity?.barangays||[]).find(x=>x[0]===barangay.value);selectedBarangay=b?{code:b[0],name:selectedCity.name==="Cabanglasan"&&b[1]==="Lambangan"?"Lambagan":b[1]}:null;update()});
-["fullName","mobileNumber","unit","street","landmark"].forEach(id=>$(id).addEventListener("input",update));
+function validateMobile(){const el=$("mobileNumber"),error=$("mobileError"),value=el.value;let message="";if(value&&!/^\d+$/.test(value))message="Numbers only. Please remove letters or symbols.";else if(value&&value.length!==11)message="Mobile number must be exactly 11 digits.";else if(value&&!/^09\d{9}$/.test(value))message="Enter a valid 11-digit Philippine mobile number starting with 09.";el.setCustomValidity(message);error.textContent=message;error.classList.toggle("hidden",!message);return !message&&/^09\d{9}$/.test(value)}
+["fullName","mobileNumber","unit","street","landmark"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="mobileNumber")validateMobile();update()}));
 $("emailAddress").addEventListener("input",update);
 $("delivery").addEventListener("click",()=>{$("choice").classList.add("hidden");$("address").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
 $("back").addEventListener("click",()=>{$("address").classList.add("hidden");$("choice").classList.remove("hidden")});
