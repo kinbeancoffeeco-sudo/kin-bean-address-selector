@@ -71,7 +71,7 @@ function update(){
  const zip=zipChoices.find(x=>!x[1])?.[0]||zipChoices[0]?.[0]||"";
  const parts=[street,selectedBarangay?.name,selectedCity?.name,(selectedArea?.kind==="province"?selectedArea.name:null),selectedRegion?.name,zip||null,"Philippines"].filter(Boolean);
  const notes=$("landmark").value.trim();
- const recipient=[$("fullName").value.trim(),mobile].filter(Boolean).join(" | ");
+ const recipient="Name: "+$("fullName").value.trim()+"\nMobile: "+(mobile?"(+63) "+mobile:"");
  $("preview").textContent=full?recipient+"\n"+parts.join(", ")+(notes?" — Landmark: "+notes:""):"Select Region, Province/Independent City, City/Municipality and Barangay, then enter house/unit and street details.";
  $("continue").disabled=!full;
 }
@@ -124,9 +124,8 @@ $("continue").addEventListener("click",()=>{
  const zipChoices=zipData?.[selectedCity.code]||[];
  const mainZip=zipChoices.find(x=>!x[1])?.[0]||zipChoices[0]?.[0]||"";
  const addressParts=[street,selectedBarangay.name,selectedCity.name,(selectedArea.kind==="province"?selectedArea.name:null),selectedRegion.name,mainZip||null,"Philippines"].filter(Boolean);
- const addressDisplay=[$("fullName").value.trim(),$("mobileNumber").value.trim()].join(" | ")+"\n"+addressParts.join(", ")+(landmark?" — Landmark: "+landmark:"");
- const zipChoices=zipData?.[selectedCity.code]||[];
- const mainZip=zipChoices.find(x=>!x[1])?.[0]||zipChoices[0]?.[0]||"";
+ const formattedMobile="(+63) "+$("mobileNumber").value.trim();
+ const addressDisplay="Name: "+$("fullName").value.trim()+"\nMobile: "+formattedMobile+"\n"+addressParts.join(", ")+(landmark?" — Landmark: "+landmark:"");
  showForm({zip_code:mainZip,full_name:$("fullName").value.trim(),mobile_number:$("mobileNumber").value.trim(),email_address:$("emailAddress").value.trim(),delivery_area:deliveryAreaFor(selectedRegion,selectedArea),region:selectedRegion.name,province:(selectedArea.kind==="independent"?(selectedArea.type==="municipality"?"Independent municipality":"Independent city"):selectedArea.name),city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:landmark,address_display:addressDisplay});
 });
 $("change").addEventListener("click",()=>{$("orderArea").classList.add("hidden");$("tallyMount").replaceChildren();$("choice").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
