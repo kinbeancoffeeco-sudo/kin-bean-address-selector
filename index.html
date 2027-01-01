@@ -37,8 +37,7 @@ footer{text-align:center;font-size:12px;color:#786b60;margin:20px 0}
 <div class="field wide"><label for="area">Province / Independent City</label><select id="area" disabled><option>Select region first</option></select></div>
 <div class="field wide"><label for="city">City / Municipality</label><select id="city" disabled><option>Select province or city first</option></select></div>
 <div class="field wide"><label for="barangay">Barangay / District</label><select id="barangay" disabled><option>Select city or municipality first</option></select></div>
-<div class="field"><label for="street">Street / Subdivision / Building</label><input id="street" autocomplete="address-line1" placeholder="e.g. Sampaguita Street / Green Valley Subdivision" required></div>
-<div class="field"><label for="unit">House / Unit / Floor No.</label><input id="unit" autocomplete="address-line2" placeholder="e.g. House 12, Unit 3B, Floor 2" required><small class="note">Enter N/A if not applicable.</small></div>
+<div class="field wide"><label for="street">Street / Subdivision / Building / House / Unit / Floor No.</label><input id="street" autocomplete="street-address" placeholder="e.g. House 12, Unit 3B, Floor 2, Sampaguita Street, Green Valley Subdivision" required></div>
 <div class="field wide"><label for="landmark">Address Remarks / Landmark (optional)</label><textarea id="landmark" rows="2" placeholder="Nearby landmark, gate instructions, etc."></textarea></div>
 </div>
 <div class="preview"><strong>DELIVERY SCHEDULE</strong><p>To keep every cup at peak aroma, we grind your beans in Benguet the night before shipping. Orders placed Friday–Monday (by 5:00 PM) ship Tuesday; orders placed Tuesday–Thursday (by 5:00 PM) ship Friday.</p></div>
@@ -66,8 +65,8 @@ const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textConte
 function reset(el,label){el.replaceChildren(opt("",label));el.disabled=true}
 function update(){
  const mobile=$("mobileNumber").value.trim();
- const full=!!($("fullName").value.trim()&&/^09\d{9}$/.test(mobile)&&selectedRegion&&selectedArea&&selectedCity&&selectedBarangay&&$("street").value.trim()&&$("unit").value.trim());
- const parts=[$("street").value.trim(),$("unit").value.trim(),selectedBarangay?.name,selectedCity?.name,(selectedArea?.kind==="province"?selectedArea.name:null),selectedRegion?.name,"Philippines"].filter(Boolean);
+ const full=!!($("fullName").value.trim()&&/^09\d{9}$/.test(mobile)&&selectedRegion&&selectedArea&&selectedCity&&selectedBarangay&&$("street").value.trim());
+ const parts=[$("street").value.trim(),selectedBarangay?.name,selectedCity?.name,(selectedArea?.kind==="province"?selectedArea.name:null),selectedRegion?.name,"Philippines"].filter(Boolean);
  const notes=$("landmark").value.trim();
  $("preview").textContent=full?parts.join(", ")+(notes?" — Landmark: "+notes:""):"Select Region, Province/Independent City, City/Municipality and Barangay, then enter house/unit and street details.";
  $("continue").disabled=!full;
@@ -110,13 +109,13 @@ city.addEventListener("change",()=>{
 });
 barangay.addEventListener("change",()=>{const b=(selectedCity?.barangays||[]).find(x=>x[0]===barangay.value);selectedBarangay=b?{code:b[0],name:selectedCity.name==="Cabanglasan"&&b[1]==="Lambangan"?"Lambagan":b[1]}:null;update()});
 function validateMobile(){const el=$("mobileNumber"),error=$("mobileError"),value=el.value;let message="";if(value&&!/^\d+$/.test(value))message="Numbers only. Please remove letters or symbols.";else if(value&&value.length!==11)message="Mobile number must be exactly 11 digits.";else if(value&&!/^09\d{9}$/.test(value))message="Enter a valid 11-digit Philippine mobile number starting with 09.";el.setCustomValidity(message);error.textContent=message;error.classList.toggle("hidden",!message);return !message&&/^09\d{9}$/.test(value)}
-["fullName","mobileNumber","unit","street","landmark"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="mobileNumber")validateMobile();update()}));
+["fullName","mobileNumber","street","landmark"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="mobileNumber")validateMobile();update()}));
 $("emailAddress").addEventListener("input",update);
 $("delivery").addEventListener("click",()=>{$("choice").classList.add("hidden");$("address").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
 $("back").addEventListener("click",()=>{$("address").classList.add("hidden");$("choice").classList.remove("hidden")});
 $("continue").addEventListener("click",()=>{
  if($("continue").disabled)return;
- const street=[$("street").value.trim(),$("unit").value.trim()].filter(Boolean).join(", ");
+ const street=$("street").value.trim();
  const landmark=$("landmark").value.trim();
  const addressParts=[street,selectedBarangay.name,selectedCity.name,(selectedArea.kind==="province"?selectedArea.name:null),selectedRegion.name,"Philippines"].filter(Boolean);
  const addressDisplay=addressParts.join(", ")+(landmark?" — Landmark: "+landmark:"");
