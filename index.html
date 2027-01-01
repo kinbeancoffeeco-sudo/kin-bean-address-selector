@@ -81,7 +81,7 @@ function list(el,items,label){el.replaceChildren(opt("",label));items.forEach(x=
 function deliveryAreaFor(region,area){
  const regionName=(region?.name||"").toLowerCase();
  const areaName=(area?.name||"").toLowerCase();
- if((regionName.includes("cordillera")||regionName.includes("car"))&&(areaName==="benguet"||areaName==="baguio city"))return "Local (Baguio / La Trinidad / Benguet)";
+ if((regionName.includes("cordillera")||regionName==="car"||regionName.includes("(car)"))&&(areaName==="benguet"||areaName.includes("baguio")))return "Local (Baguio / La Trinidad / Benguet)";
  const mindanao=["zamboanga peninsula","northern mindanao","davao","soccsksargen","caraga","barmm","bangsamoro","mindanao"];
  const visayas=["western visayas","central visayas","eastern visayas","negros island"];
  if(mindanao.some(x=>regionName.includes(x)))return "Mindanao";
