@@ -66,9 +66,13 @@ function reset(el,label){el.replaceChildren(opt("",label));el.disabled=true}
 function update(){
  const mobile=$("mobileNumber").value.trim();
  const full=!!($("fullName").value.trim()&&/^09\d{9}$/.test(mobile)&&selectedRegion&&selectedArea&&selectedCity&&selectedBarangay&&$("street").value.trim());
- const parts=[$("street").value.trim(),selectedBarangay?.name,selectedCity?.name,(selectedArea?.kind==="province"?selectedArea.name:null),selectedRegion?.name,"Philippines"].filter(Boolean);
+ const street=$("street").value.trim();
+ const zipChoices=selectedCity?(zipData?.[selectedCity.code]||[]):[];
+ const zip=zipChoices.find(x=>!x[1])?.[0]||zipChoices[0]?.[0]||"";
+ const parts=[street,selectedBarangay?.name,selectedCity?.name,(selectedArea?.kind==="province"?selectedArea.name:null),selectedRegion?.name,zip||null,"Philippines"].filter(Boolean);
  const notes=$("landmark").value.trim();
- $("preview").textContent=full?parts.join(", ")+(notes?" — Landmark: "+notes:""):"Select Region, Province/Independent City, City/Municipality and Barangay, then enter house/unit and street details.";
+ const recipient=[$("fullName").value.trim(),mobile].filter(Boolean).join(" | ");
+ $("preview").textContent=full?recipient+"\n"+parts.join(", ")+(notes?" — Landmark: "+notes:""):"Select Region, Province/Independent City, City/Municipality and Barangay, then enter house/unit and street details.";
  $("continue").disabled=!full;
 }
 async function json(url){const r=await fetch(url);if(!r.ok)throw Error("Geographic data request failed ("+r.status+").");return r.json()}
@@ -117,8 +121,10 @@ $("continue").addEventListener("click",()=>{
  if($("continue").disabled)return;
  const street=$("street").value.trim();
  const landmark=$("landmark").value.trim();
- const addressParts=[street,selectedBarangay.name,selectedCity.name,(selectedArea.kind==="province"?selectedArea.name:null),selectedRegion.name,"Philippines"].filter(Boolean);
- const addressDisplay=addressParts.join(", ")+(landmark?" — Landmark: "+landmark:"");
+ const zipChoices=zipData?.[selectedCity.code]||[];
+ const mainZip=zipChoices.find(x=>!x[1])?.[0]||zipChoices[0]?.[0]||"";
+ const addressParts=[street,selectedBarangay.name,selectedCity.name,(selectedArea.kind==="province"?selectedArea.name:null),selectedRegion.name,mainZip||null,"Philippines"].filter(Boolean);
+ const addressDisplay=[$("fullName").value.trim(),$("mobileNumber").value.trim()].join(" | ")+"\n"+addressParts.join(", ")+(landmark?" — Landmark: "+landmark:"");
  const zipChoices=zipData?.[selectedCity.code]||[];
  const mainZip=zipChoices.find(x=>!x[1])?.[0]||zipChoices[0]?.[0]||"";
  showForm({zip_code:mainZip,full_name:$("fullName").value.trim(),mobile_number:$("mobileNumber").value.trim(),email_address:$("emailAddress").value.trim(),delivery_area:deliveryAreaFor(selectedRegion,selectedArea),region:selectedRegion.name,province:(selectedArea.kind==="independent"?(selectedArea.type==="municipality"?"Independent municipality":"Independent city"):selectedArea.name),city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:landmark,address_display:addressDisplay});
