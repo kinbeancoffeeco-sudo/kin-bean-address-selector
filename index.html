@@ -57,10 +57,11 @@ footer{text-align:center;font-size:12px;color:#786b60;margin:20px 0}
 (()=>{
 "use strict";
 const BASE="https://cdn.jsdelivr.net/gh/Tenasia/ph-psgc@2026-Q2/psgc";
+const ZIP_DATA="https://placecheck.bettergov.ph/data/postal/zip.json";
 const FORM="https://tally.so/embed/RW4xjj";
 const $=id=>document.getElementById(id);
 const region=$("region"),area=$("area"),city=$("city"),barangay=$("barangay"),status=$("status");
-let index=null,areaData=null,selectedRegion=null,selectedArea=null,selectedCity=null,selectedBarangay=null,cache={};
+let index=null,areaData=null,selectedRegion=null,selectedArea=null,selectedCity=null,selectedBarangay=null,zipData=null,cache={};
 const opt=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;return o};
 function reset(el,label){el.replaceChildren(opt("",label));el.disabled=true}
 function update(){
@@ -89,7 +90,7 @@ function showForm(params){
  if(!document.getElementById("tally-script")){const s=document.createElement("script");s.id="tally-script";s.src="https://tally.so/widgets/embed.js";s.onload=()=>{if(window.Tally&&window.Tally.loadEmbeds)window.Tally.loadEmbeds()};document.body.append(s)}
  window.scrollTo({top:0,behavior:"smooth"});
 }
-async function init(){try{index=await json(BASE+"/index.json");list(region,index.regions.map(x=>({code:x.code,name:x.name})),"Select region");status.textContent="Directory loaded. Select a region."; }catch(e){status.textContent="Unable to load geographic data. Refresh and try again.";status.style.color="#a33"}}
+async function init(){try{const results=await Promise.all([json(BASE+"/index.json"),json(ZIP_DATA)]);index=results[0];zipData=results[1]?.towns||{};list(region,index.regions.map(x=>({code:x.code,name:x.name})),"Select region");status.textContent="Directory loaded. Select a region."; }catch(e){status.textContent="Unable to load geographic data. Refresh and try again.";status.style.color="#a33"}}
 region.addEventListener("change",()=>{
  selectedRegion=index.regions.find(x=>x.code===region.value)||null;selectedArea=selectedCity=selectedBarangay=null;areaData=null;
  reset(area,"Select province or independent city");reset(city,"Select city or municipality");reset(barangay,"Select barangay");
@@ -116,7 +117,9 @@ $("continue").addEventListener("click",()=>{
  const landmark=$("landmark").value.trim();
  const addressParts=[street,selectedBarangay.name,selectedCity.name,(selectedArea.kind==="province"?selectedArea.name:null),selectedRegion.name,"Philippines"].filter(Boolean);
  const addressDisplay=addressParts.join(", ")+(landmark?" — Landmark: "+landmark:"");
- showForm({full_name:$("fullName").value.trim(),mobile_number:$("mobileNumber").value.trim(),email_address:$("emailAddress").value.trim(),delivery_area:deliveryAreaFor(selectedRegion,selectedArea),region:selectedRegion.name,province:(selectedArea.kind==="independent"?(selectedArea.type==="municipality"?"Independent municipality":"Independent city"):selectedArea.name),city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:landmark,address_display:addressDisplay});
+ const zipChoices=zipData?.[selectedCity.code]||[];
+ const mainZip=zipChoices.find(x=>!x[1])?.[0]||zipChoices[0]?.[0]||"";
+ showForm({zip_code:mainZip,full_name:$("fullName").value.trim(),mobile_number:$("mobileNumber").value.trim(),email_address:$("emailAddress").value.trim(),delivery_area:deliveryAreaFor(selectedRegion,selectedArea),region:selectedRegion.name,province:(selectedArea.kind==="independent"?(selectedArea.type==="municipality"?"Independent municipality":"Independent city"):selectedArea.name),city_municipality:selectedCity.name,barangay:selectedBarangay.name,street_address:street,address_landmark:landmark,address_display:addressDisplay});
 });
 $("change").addEventListener("click",()=>{$("orderArea").classList.add("hidden");$("tallyMount").replaceChildren();$("choice").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})});
 init();
